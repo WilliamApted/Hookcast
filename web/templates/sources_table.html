@@ -1,0 +1,59 @@
+{{if .Sources}}
+<div class="card">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th>Endpoint URL</th>
+        <th class="num">Received</th>
+        <th>Last received</th>
+        <th>Targets</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Sources}}
+      <tr>
+        <td class="mono">
+          <a href="/projects/{{.Source.ProjectID}}/sources/{{.Source.ID}}" class="link-strong">{{.Source.Name}}</a>
+        </td>
+        <td>
+          <div class="secret-url">
+            <code class="mono secret-url-text">{{$.BaseURL}}/hook/{{.Source.Token}}</code>
+            <button type="button" class="btn-link copy-btn"
+                    data-copy="{{$.BaseURL}}/hook/{{.Source.Token}}"
+                    title="Copy URL">copy</button>
+          </div>
+        </td>
+        <td class="num">{{.Received}}</td>
+        <td class="muted">{{timeAgo .LastReceived}}</td>
+        <td>
+          {{if .Targets}}
+            <ul class="target-list">
+              {{range .Targets}}
+              <li>
+                <span class="target-url mono">{{truncate 56 .URL}}</span>
+                <span class="status-pill status-success">{{.Success}} ok</span>
+                <span class="status-pill status-danger">{{.Failed}} fail</span>
+                {{if not .LastAt.IsZero}}<span class="muted">· {{timeAgo .LastAt}}{{if .LastStatus}} · {{.LastStatus}}{{end}}</span>{{end}}
+              </li>
+              {{end}}
+            </ul>
+          {{else}}
+            <span class="muted">no rules</span>
+          {{end}}
+        </td>
+        <td class="row-actions">
+          <a href="/projects/{{.Source.ProjectID}}/sources/{{.Source.ID}}" class="btn-link">Open</a>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{else}}
+<div class="empty">
+  <h3>No sources yet</h3>
+  <p class="hint">Create one above. Hookcast will give you a random URL; point your provider at it.</p>
+</div>
+{{end}}

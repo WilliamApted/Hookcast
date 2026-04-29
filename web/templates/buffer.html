@@ -1,0 +1,28 @@
+{{define "title"}}Recent · {{.Source.Name}} · Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <p class="breadcrumb">
+      <a href="/projects/{{.Project.ID}}/sources">{{.Project.Name}}</a>
+      <span class="muted">/</span>
+      <a href="/projects/{{.Project.ID}}/sources/{{.Source.ID}}">{{.Source.Name}}</a>
+    </p>
+    <h1 class="page-title">Recent webhooks</h1>
+    <p class="page-subtitle"><span class="muted">In-memory only · lost on restart</span></p>
+  </div>
+  <a href="/projects/{{.Project.ID}}/sources/{{.Source.ID}}" class="btn btn-secondary">Back</a>
+</div>
+
+{{if not .BufferEnabled}}
+<div class="card">
+  <p class="hint">Buffer is disabled. Set <span class="mono">BUFFER_SIZE</span> &gt; 0 to enable.</p>
+</div>
+{{else}}
+<div id="buffer-table"
+     hx-get="/projects/{{.Project.ID}}/sources/{{.Source.ID}}/buffer/partial"
+     hx-trigger="every 5s"
+     hx-swap="innerHTML show:no-scroll">
+  {{template "buffer_table.html" .}}
+</div>
+{{end}}
+{{end}}

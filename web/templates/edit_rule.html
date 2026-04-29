@@ -1,0 +1,35 @@
+{{define "title"}}Edit rule · Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <p class="breadcrumb">
+      <a href="/projects/{{.Project.ID}}/sources">{{.Project.Name}}</a>
+      <span class="muted">/</span>
+      <a href="/projects/{{.Project.ID}}/sources/{{.Source.ID}}">{{.Source.Name}}</a>
+      <span class="muted">/</span>
+      Rules
+    </p>
+    <h1 class="page-title">Edit rule</h1>
+    <p class="page-subtitle mono">{{.Rule.Target}}</p>
+  </div>
+  <a href="/projects/{{.Project.ID}}/sources/{{.Source.ID}}" class="btn btn-secondary">Cancel</a>
+</div>
+
+<div class="card">
+  <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Source.ID}}/rules/{{.Rule.ID}}/update" class="rule-form">
+    <div class="form-grid">
+      <label>
+        <span>Target URL</span>
+        <input type="url" name="target" value="{{.Rule.Target}}" required>
+      </label>
+      <label>
+        <span>Outgoing HMAC secret</span>
+        <input type="text" name="outgoing_secret" value="{{.Rule.OutgoingSecret}}">
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+{{end}}

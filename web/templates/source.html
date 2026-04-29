@@ -1,0 +1,206 @@
+{{define "title"}}{{.Summary.Source.Name}} · {{.Project.Name}} · Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <p class="breadcrumb">
+      <a href="/projects">Projects</a>
+      <span class="muted">/</span>
+      <a href="/projects/{{.Project.ID}}/sources">{{.Project.Name}}</a>
+      <span class="muted">/</span>
+      Sources
+    </p>
+    <h1 class="page-title mono">{{.Summary.Source.Name}}</h1>
+    <p class="page-subtitle">Created {{formatTime .Summary.Source.CreatedAt}}</p>
+  </div>
+  <div class="page-actions">
+    <a href="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/edit" class="btn btn-secondary">Edit source</a>
+    <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/delete" class="inline-form">
+      <button type="submit" class="btn btn-secondary danger" onclick="return confirm('Delete source &quot;{{.Summary.Source.Name}}&quot; and all its rules? Counters will be lost. This cannot be undone.')">Delete source</button>
+    </form>
+  </div>
+</div>
+
+<div class="card card-highlight">
+  <h2 class="card-title">Ingestion endpoint</h2>
+  <p class="hint">Point your webhook provider at this URL. The token in the path makes it un-guessable; rotate it if it leaks.</p>
+  <div class="secret-url secret-url-large">
+    <code class="mono secret-url-text">{{.BaseURL}}/hook/{{.Summary.Source.Token}}</code>
+    <button type="button" class="btn btn-secondary copy-btn"
+            data-copy="{{.BaseURL}}/hook/{{.Summary.Source.Token}}">Copy</button>
+  </div>
+  <div class="form-actions">
+    <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/rotate" class="inline-form">
+      <button type="submit" class="btn-link danger" onclick="return confirm('Rotate the endpoint token? The current URL will stop working immediately.')">Rotate token</button>
+    </form>
+  </div>
+</div>
+
+<div class="card-grid">
+  <div class="card">
+    <h3 class="card-title">Activity</h3>
+    <dl class="kv">
+      <div><dt>Received</dt><dd class="num">{{.Summary.Received}}</dd></div>
+      <div><dt>Last received</dt><dd>{{if .Summary.LastReceived.IsZero}}<span class="muted">never</span>{{else}}{{timeAgo .Summary.LastReceived}}{{end}}</dd></div>
+      <div><dt>Rules</dt><dd class="num">{{len .Rules}}</dd></div>
+    </dl>
+    <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/reset" class="inline-form">
+      <button type="submit" class="btn-link danger" onclick="return confirm('Reset all counters and the buffer for this source?')">Reset counters</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Inbound verification</h3>
+    {{if .Summary.Source.VerifySecret}}
+      <p><span class="status-pill status-success">on</span></p>
+      <dl class="kv">
+        <div><dt>Header</dt><dd class="mono">{{if .Summary.Source.VerifyHeader}}{{.Summary.Source.VerifyHeader}}{{else}}X-Webhook-Signature{{end}}</dd></div>
+        <div><dt>Tolerance</dt><dd class="mono">{{if .Summary.Source.ToleranceSeconds}}{{.Summary.Source.ToleranceSeconds}}s{{else}}300s (default){{end}}</dd></div>
+      </dl>
+    {{else}}
+      <p><span class="muted">No HMAC verification configured.</span></p>
+      <p class="hint">Add a verify secret to authenticate inbound requests before fan-out.</p>
+    {{end}}
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Forwarding rules</h2>
+  <p class="hint">Add multiple rules for fan-out. Every rule fires in parallel on each incoming hook.</p>
+
+  <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/rules" class="rule-form">
+    <div class="form-grid">
+      <label>
+        <span>Target URL</span>
+        <input type="url" name="target" required placeholder="https://internal.example/hook">
+      </label>
+      <label>
+        <span>Outgoing HMAC secret <span class="muted">(optional)</span></span>
+        <input type="text" name="outgoing_secret" placeholder="leave blank for unsigned">
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Add rule</button>
+    </div>
+  </form>
+
+  {{if .Rules}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Target</th>
+        <th>Outgoing HMAC</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Rules}}
+      <tr>
+        <td class="mono">{{.Target}}</td>
+        <td>{{if .OutgoingSecret}}<span class="status-pill status-success">signed</span>{{else}}<span class="muted">plain</span>{{end}}</td>
+        <td class="row-actions">
+          <a href="/projects/{{$.Project.ID}}/sources/{{$.Summary.Source.ID}}/rules/{{.ID}}/edit" class="btn-link">Edit</a>
+          <form method="POST" action="/projects/{{$.Project.ID}}/sources/{{$.Summary.Source.ID}}/rules/{{.ID}}/delete" class="inline-form">
+            <button type="submit" class="btn-link danger" onclick="return confirm('Delete this rule?')">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">
+    <p class="hint">No rules yet. Incoming hooks will be counted but go nowhere.</p>
+  </div>
+  {{end}}
+</div>
+
+{{if .Rules}}
+<div class="card">
+  <h2 class="card-title">Send test webhook</h2>
+  <p class="hint">Fires a payload through all forwarding rules on this source right now. Not counted in received stats.</p>
+  <form hx-post="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/test"
+        hx-target="#test-result"
+        hx-swap="innerHTML"
+        style="margin-top:16px;">
+    <textarea name="payload" rows="4" class="mono"
+              placeholder='{"test": true}'
+              spellcheck="false"
+              autocomplete="off">{"test": true}</textarea>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Send test</button>
+    </div>
+  </form>
+  <div id="test-result"></div>
+</div>
+{{end}}
+
+{{if .ReplayError}}
+<div class="alert alert-danger">{{.ReplayError}}</div>
+{{end}}
+
+{{if .Failures}}
+<div class="card">
+  <div class="card-header-row">
+    <h2 class="card-title">
+      Failed deliveries
+      <span class="count-badge">{{len .Failures}}</span>
+    </h2>
+    <div class="row-actions">
+      <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/failures/replay-all" class="inline-form">
+        <button type="submit" class="btn-link"
+                onclick="return confirm('Replay all {{len .Failures}} failed deliveries?')">Replay all</button>
+      </form>
+      <form method="POST" action="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/failures/dismiss-all" class="inline-form">
+        <button type="submit" class="btn-link danger"
+                onclick="return confirm('Dismiss all {{len .Failures}} failed delivery records?')">Dismiss all</button>
+      </form>
+    </div>
+  </div>
+  <p class="hint">These deliveries failed and have been saved to disk. Replay sends them again to the original target; dismiss removes the record without retrying.</p>
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Failed</th>
+        <th>Target</th>
+        <th>Error</th>
+        <th class="num">Tries</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Failures}}
+      <tr>
+        <td class="muted">{{timeAgo .FailedAt}}</td>
+        <td class="mono">{{truncate 56 .Target}}</td>
+        <td>
+          {{if .Error}}<span class="status-pill status-danger">{{truncate 64 .Error}}</span>{{end}}
+        </td>
+        <td class="num">{{.Attempts}}</td>
+        <td class="row-actions">
+          <form method="POST" action="/projects/{{$.Project.ID}}/sources/{{$.Summary.Source.ID}}/failures/{{.ID}}/replay" class="inline-form">
+            <button type="submit" class="btn-link">Replay</button>
+          </form>
+          <form method="POST" action="/projects/{{$.Project.ID}}/sources/{{$.Summary.Source.ID}}/failures/{{.ID}}/dismiss" class="inline-form">
+            <button type="submit" class="btn-link danger">Dismiss</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
+
+{{if .BufferEnabled}}
+<div class="card">
+  <h2 class="card-title">Recent webhooks</h2>
+  <p class="hint">In-memory ring buffer. Lost on restart. Auto-refreshes every 5 seconds.</p>
+  <div id="buffer-table"
+       hx-get="/projects/{{.Project.ID}}/sources/{{.Summary.Source.ID}}/buffer/partial"
+       hx-trigger="every 5s"
+       hx-swap="innerHTML show:no-scroll">
+    {{template "buffer_table.html" .}}
+  </div>
+</div>
+{{end}}
+{{end}}

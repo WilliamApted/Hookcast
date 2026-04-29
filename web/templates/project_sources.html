@@ -1,0 +1,45 @@
+{{define "title"}}{{.Project.Name}} · Sources · Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <p class="breadcrumb"><a href="/projects">Projects</a> <span class="muted">/</span> {{.Project.Name}}</p>
+    <h1 class="page-title">Sources</h1>
+    <p class="page-subtitle">Each source has its own un-guessable ingestion URL. Auto-refreshes every 5 seconds.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">New source</h2>
+  <form method="POST" action="/projects/{{.Project.ID}}/sources" class="rule-form">
+    <div class="form-grid">
+      <label>
+        <span>Name</span>
+        <input type="text" name="name" required placeholder="e.g. payments, github, alerts">
+      </label>
+      <label>
+        <span>Verify secret <span class="muted">(optional)</span></span>
+        <input type="text" name="verify_secret" placeholder="your provider's signing secret">
+      </label>
+      <label>
+        <span>Verify header <span class="muted">(optional)</span></span>
+        <input type="text" name="verify_header" placeholder="X-Webhook-Signature">
+      </label>
+      <label>
+        <span>Tolerance (s) <span class="muted">(optional)</span></span>
+        <input type="number" name="tolerance_seconds" min="0" placeholder="300">
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create source</button>
+    </div>
+    <p class="hint">A random endpoint token is generated for you and shown on the next page.</p>
+  </form>
+</div>
+
+<div id="sources-table"
+     hx-get="/projects/{{.Project.ID}}/sources/partial"
+     hx-trigger="every 5s"
+     hx-swap="innerHTML">
+  {{template "sources_table.html" .}}
+</div>
+{{end}}

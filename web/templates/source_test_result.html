@@ -1,0 +1,36 @@
+{{define "source_test_result.html"}}
+{{if not .Results}}
+<div class="alert alert-warning" style="margin-top:14px;">No forwarding rules — add a rule above before sending a test.</div>
+{{else}}
+<div style="margin-top:14px;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Target</th>
+        <th>Status</th>
+        <th>Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Results}}
+      <tr>
+        <td class="mono">{{truncate 56 .Target}}</td>
+        <td class="num mono">
+          {{if .Status}}{{.Status}}{{else}}<span class="muted">—</span>{{end}}
+        </td>
+        <td>
+          {{if .Error}}
+            <span class="status-pill status-danger">{{truncate 72 .Error}}</span>
+          {{else if and (ge .Status 200) (lt .Status 400)}}
+            <span class="status-pill status-success">delivered</span>
+          {{else}}
+            <span class="status-pill status-danger">failed</span>
+          {{end}}
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</div>
+{{end}}
+{{end}}

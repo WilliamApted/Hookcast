@@ -1,0 +1,65 @@
+{{define "title"}}Projects · Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-subtitle">Group your webhook sources by project — handy when you're hosting Hookcast for several apps.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2 class="card-title">New project</h2>
+  <form method="POST" action="/projects" class="rule-form">
+    <div class="form-grid form-grid-narrow">
+      <label>
+        <span>Name</span>
+        <input type="text" name="name" required placeholder="e.g. Payments, GitHub, Alerts" autofocus>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Create project</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2 class="card-title">Existing projects</h2>
+  {{if .Projects}}
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Created</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Projects}}
+      <tr>
+        <td>
+          <a href="/projects/{{.ID}}/sources" class="link-strong">{{.Name}}</a>
+        </td>
+        <td class="muted">{{formatTime .CreatedAt}}</td>
+        <td class="row-actions">
+          <form method="POST" action="/projects/{{.ID}}/rename" class="inline-form inline-form-input">
+            <input type="text" name="name" placeholder="Rename…" aria-label="Rename project">
+            <button type="submit" class="btn-link">Rename</button>
+          </form>
+          <form method="POST" action="/projects/{{.ID}}/duplicate" class="inline-form">
+            <button type="submit" class="btn-link" title="Duplicate project with all sources and rules (fresh endpoint tokens)">Duplicate</button>
+          </form>
+          <form method="POST" action="/projects/{{.ID}}/delete" class="inline-form">
+            <button type="submit" class="btn-link danger" onclick="return confirm('Delete project &quot;{{.Name}}&quot; and all its sources/rules? This cannot be undone.')">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <div class="empty">
+    <p class="hint">No projects yet. Create one above.</p>
+  </div>
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,48 @@
+<nav class="nav" style="margin-bottom:8px;">
+  <a class="nav-item {{if eq .NavKey "graph"}}active{{end}}" href="/graph">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="5"  cy="12" r="2"/><circle cx="19" cy="5"  r="2"/><circle cx="19" cy="19" r="2"/>
+      <line x1="7" y1="11.5" x2="17" y2="6.5"/><line x1="7" y1="12.5" x2="17" y2="17.5"/>
+    </svg>
+    <span>Flow</span>
+  </a>
+</nav>
+
+<div class="sidebar-section">
+  <div class="sidebar-section-head">
+    <span>Projects</span>
+    <a href="/projects" class="sidebar-section-action" title="Manage projects">Manage</a>
+  </div>
+  <nav class="project-list">
+    {{$cur := ""}}{{if .Project}}{{$cur = .Project.ID}}{{end}}
+    {{range .Projects}}
+    <a class="project-item {{if eq .ID $cur}}active{{end}}"
+       href="/projects/{{.ID}}/sources"
+       title="{{.Name}}">
+      <span class="project-dot"></span>
+      <span class="project-name">{{.Name}}</span>
+    </a>
+    {{if eq .ID $cur}}
+    <div class="project-subnav">
+      <a class="project-subitem {{if eq $.NavKey "sources"}}active{{end}}"
+         href="/projects/{{.ID}}/sources">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+        Sources
+      </a>
+    </div>
+    {{end}}
+    {{else}}
+    <span class="muted" style="padding: 4px 10px; font-size: 13px; display:block;">No projects yet.</span>
+    {{end}}
+  </nav>
+</div>
+
+<nav class="nav nav-settings">
+  <a class="nav-item {{if eq .NavKey "settings"}}active{{end}}" href="/settings">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    <span>Settings</span>
+  </a>
+</nav>

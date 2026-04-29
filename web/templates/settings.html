@@ -1,0 +1,69 @@
+{{define "title"}}Settings — Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <h1 class="page-title">Settings</h1>
+  <p class="page-subtitle">Runtime configuration — changes apply immediately without restarting.</p>
+</div>
+
+{{if .Saved}}
+<div class="alert alert-success">Settings saved.</div>
+{{end}}
+
+<form method="POST" action="/settings">
+  <div class="card">
+    <h2 class="card-title">Failed delivery replay</h2>
+    <p class="hint">Controls how failed webhook deliveries are stored and retried.</p>
+
+    <div class="form-grid" style="margin-top: 16px;">
+      <div class="field">
+        <label class="label" for="replay_min_interval">
+          Replay rate limit
+          <span class="label-hint">Minimum seconds between replays of the same forwarding rule. Prevents accidental spam. Set to 0 to disable.</span>
+        </label>
+        <div class="input-suffix-wrap">
+          <input class="input" type="number" id="replay_min_interval" name="replay_min_interval"
+                 value="{{.Config.ReplayMinInterval}}" min="0" max="3600" step="1">
+          <span class="input-suffix">seconds</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="failed_max_mb">
+          Failed deliveries file size cap
+          <span class="label-hint">Maximum size of <code>data/failed.json</code> before the oldest entries are trimmed. Set to 0 for no limit.</span>
+        </label>
+        <div class="input-suffix-wrap">
+          <input class="input" type="number" id="failed_max_mb" name="failed_max_mb"
+                 value="{{.Config.FailedMaxMB}}" min="0" max="1024" step="1">
+          <span class="input-suffix">MB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Read-only information</h2>
+    <p class="hint">These values are set at startup via environment variables and cannot be changed without restarting.</p>
+    <table class="table" style="margin-top: 12px;">
+      <tbody>
+        <tr>
+          <td class="muted">Listen address</td>
+          <td class="mono">{{.Addr}}</td>
+        </tr>
+        <tr>
+          <td class="muted">Data directory</td>
+          <td class="mono">{{.DataDir}}</td>
+        </tr>
+        <tr>
+          <td class="muted">Recent events buffer</td>
+          <td>{{.BufferSize}} events per source</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn">Save settings</button>
+  </div>
+</form>
+{{end}}

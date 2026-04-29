@@ -1,0 +1,39 @@
+{{if .Entries}}
+<div class="buffer-list">
+  {{range .Entries}}
+  <details class="buffer-entry" data-key="{{.ReceivedAt.UnixNano}}">
+    <summary>
+      <span class="mono">{{formatTime .ReceivedAt}}</span>
+      <span class="muted">·</span>
+      <span class="mono">{{.Method}}</span>
+      <span class="muted">·</span>
+      <span class="status-pill status-{{.Status}}">{{.Status}}</span>
+    </summary>
+    <div class="buffer-body">
+      <h4>Headers</h4>
+      <pre class="code-block">{{range headerLines .Headers}}{{.}}
+{{end}}</pre>
+      <h4>Payload <span class="muted">({{len .Payload}} bytes)</span></h4>
+      <pre class="code-block">{{printf "%s" .Payload}}</pre>
+      {{if .Deliveries}}
+      <h4>Deliveries</h4>
+      <ul class="target-list">
+        {{range .Deliveries}}
+        <li>
+          <span class="target-url mono">{{.Target}}</span>
+          {{if .Error}}<span class="status-pill status-danger">{{.Error}}</span>
+          {{else if and (ge .Status 200) (lt .Status 400)}}<span class="status-pill status-success">{{.Status}}</span>
+          {{else}}<span class="status-pill status-danger">{{.Status}}</span>{{end}}
+        </li>
+        {{end}}
+      </ul>
+      {{end}}
+    </div>
+  </details>
+  {{end}}
+</div>
+{{else}}
+<div class="empty">
+  <p class="hint">No webhooks captured yet.</p>
+</div>
+{{end}}

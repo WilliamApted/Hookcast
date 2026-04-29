@@ -1,0 +1,17 @@
+{{define "title"}}Flow · Hookcast{{end}}
+{{define "content"}}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Flow</h1>
+    <p class="page-subtitle muted">Live routing graph — updates every 3 s · click a source to inspect it</p>
+  </div>
+</div>
+
+<div class="graph-card">
+  <canvas id="graph-canvas"></canvas>
+</div>
+{{end}}
+
+{{define "scripts"}}
+<script src="/static/graph.js" defer></script>
+{{end}}
