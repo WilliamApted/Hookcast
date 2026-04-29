@@ -1,8 +1,16 @@
-# Hookcast
+<h1>
+  <img src="web/static/favicon.svg" width="32" alt="Hookcast logo"
+       style="vertical-align: bottom; margin-right: 8px;" />
+  Hookcast
+</h1>
 
-**Webhook forwarding system.** A small, self-hosted hub that receives a
+**Webhook fanout system.** A small, self-hosted hub that receives a
 webhook on one URL and forwards it to many destinations in parallel. No
 database. Single binary. State lives in a few human-readable JSON files.
+
+<p align="center">
+  <img src="interface_example.jpg" alt="Interface example" />
+</p>
 
 ## Quick start
 
